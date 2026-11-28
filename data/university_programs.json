@@ -18,9 +18,9 @@
     "deadline": "2027-02-01",
     "paid": true,
     "pay": "$6,000 stipend + housing, meals and travel",
-    "citizenship": "Open to US students; international students enrolled full-time at a US college (with CPT/OPT) are eligible",
-    "international": "yes",
-    "international_note": "Only if enrolled full-time at a US college; students living outside the US are not eligible.",
+    "citizenship": "Stanford's FAQ says international students are not accepted (main page and FAQ disagree)",
+    "international": "no",
+    "international_note": "Stanford's SURF FAQ (linked from the official page) says the program can't accept international students, even if enrolled at a US college. The main page mentions CPT/OPT-approved applicants, so the two disagree; treat it as closed unless the program office confirms in writing.",
     "years": [
       "Sophomore",
       "Junior"
@@ -28,7 +28,8 @@
     "kind": "university",
     "checked": "2026-11-27",
     "ends": null,
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_checked": "2026-11-28"
   },
   {
     "id": "caltech-surf",
@@ -114,7 +115,9 @@
     "kind": "university",
     "checked": "2026-11-27",
     "ends": null,
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official page: \"International students are eligible to apply.\"",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "btaa-srop",
@@ -227,7 +230,9 @@
     "kind": "university",
     "checked": "2026-11-27",
     "ends": null,
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official page: undergraduates at Purdue, other US institutions and international institutions are eligible; J-1 applicants should apply by Dec 15, 2026.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "washu-isrip",
@@ -248,14 +253,15 @@
     "deadline": null,
     "paid": true,
     "pay": "$3,000 + free housing and transit pass (student pays airfare, visa, insurance, food)",
-    "citizenship": "Only for non-US citizens / non-permanent residents",
-    "international": "yes",
-    "international_note": "For students enrolled at universities outside the US.",
+    "citizenship": "Only for students at universities outside the US",
+    "international": "no",
+    "international_note": "Only for students enrolled at universities outside the US (J-1 visa). International students at US colleges can't apply. The page still shows the 2026 cycle.",
     "years": [],
     "kind": "university",
     "checked": "2026-11-27",
     "ends": null,
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_checked": "2026-11-28"
   },
   {
     "id": "berkeley-hbcu-esc",
@@ -280,7 +286,9 @@
     "years": [],
     "kind": "university",
     "checked": "2026-11-27",
-    "ends": null
+    "ends": null,
+    "international_note": "Official page: international students are eligible, but only if enrolled at an HBCU.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "harvard-dubois",

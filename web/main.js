@@ -309,10 +309,11 @@ function programCard(r) {
     el("dl", { class: "facts" },
       fact("Deadline", deadline, soon ? "warn" : ""),
       fact("Pay", pay, r.paid ? "good" : ""),
-      fact("Who can apply", intlText(r), r.international === "yes" ? "good" : ""),
+      fact("Who can apply", intlText(r), r.international === "yes" ? "good" : r.international === "no" ? "warn" : ""),
       hbcu ? fact("HBCU", hbcu, "hbcu") : null,
       (r.fields || []).length ? fact("Fields", r.fields.slice(0, 3).join(", ")) : null,
     ),
+    r.international_note ? el("div", { class: "src small" }, `International students: ${r.international_note}`) : null,
     r.reasons?.length ? el("div", { class: "why" }, el("b", {}, "Why it fits: "), r.reasons.join(" · ")) : null,
     r.warnings?.length ? el("div", { class: "warnline" }, el("b", {}, "Check: "), r.warnings.join(" · ")) : null,
     el("div", { class: "row actions" },
@@ -329,7 +330,7 @@ function programCard(r) {
 
 function intlText(r) {
   if (r.international === "yes") return "🌍 Open to international students";
-  if (r.international === "no") return "🇺🇸 US citizens / permanent residents";
+  if (r.international === "no") return r.international_note ? "🚫 Not open to international students at US colleges" : "🇺🇸 US citizens / permanent residents";
   return "🌍 International students: check the official page";
 }
 

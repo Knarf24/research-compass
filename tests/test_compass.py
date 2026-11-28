@@ -139,6 +139,20 @@ class DataJob(unittest.TestCase):
         self.assertTrue(fetch_data.not_expired({"deadline": None, "ends": "2027-01-01"}, "2026-11-27"))
         self.assertTrue(fetch_data.not_expired({}, "2026-11-27"))
 
+    def test_open_to_international_is_always_backed_by_the_official_page(self):
+        # "Open to international students" must never be a default or a guess: every "yes" needs a dated hand check
+        # and a note saying what the official page says.
+        for name in ("curated_programs.json", "university_programs.json", "submitted.json"):
+            for it in json.loads((ROOT / "data" / name).read_text()):
+                self.assertIn(it.get("international", "check"), ("yes", "no", "check"), it.get("id"))
+                if it.get("international") == "yes":
+                    self.assertTrue(it.get("international_note"), f"{it.get('id')}: 'yes' needs international_note")
+                    self.assertTrue(it.get("international_checked"), f"{it.get('id')}: 'yes' needs international_checked")
+
+    def test_stanford_surf_is_not_listed_as_open(self):
+        items = {it["id"]: it for it in json.loads((ROOT / "data" / "university_programs.json").read_text())}
+        self.assertEqual(items["stanford-surf"]["international"], "no")
+
     def test_curated_programs_file_is_valid(self):
         items = json.loads((ROOT / "data" / "curated_programs.json").read_text())
         for it in items:
@@ -361,6 +375,10 @@ class ResumeAndSubmissionTests(unittest.TestCase):
         self.assertEqual(item["deadline"], "2027-02-15")
         self.assertTrue(item["paid"])
         self.assertEqual(item["international"], "check")
+        said_yes = submissions.to_listing({**form, "international": "Yes"}, 13, compass.dt.date(2026, 11, 27))
+        self.assertEqual(said_yes["international"], "check")  # a submitter's or AI's "Yes" is never published as open
+        said_no = submissions.to_listing({**form, "international": "No"}, 14, compass.dt.date(2026, 11, 27))
+        self.assertEqual(said_no["international"], "no")
         self.assertNotIn("@", item["summary"])
         self.assertIn("Robotics", item["fields"])
 
