@@ -267,8 +267,32 @@ function renderPrograms() {
       profile.major ? ` · sorted ${sortName}` : " · set up your profile to see your match %")
     : "");
   filterCount();
-  $("pList").replaceChildren(...(res.items.length ? res.items.map(programCard) : [empty("No programs match. Try fewer filters.")]));
+  $("pList").replaceChildren(...(res.items.length ? programList(res) : [empty("No programs match. Try fewer filters.")]));
   $("pMore").hidden = res.total <= res.items.length;
+}
+
+// For an international student: programs confirmed open first, then ones the official page has to confirm.
+// Programs that aren't open to them are left out (and counted, so nothing disappears silently).
+function programList(res) {
+  if (!res.intl_student) return res.items.map(programCard);
+  const out = [];
+  let group = null;
+  for (const r of res.items) {
+    if (r.intl_group !== group) {
+      group = r.intl_group;
+      out.push(group === "open"
+        ? el("div", { class: "group-head" }, el("h3", {}, `🌍 Open to international students (${res.open_total.toLocaleString()})`),
+          el("p", { class: "small" }, "We read each official page and it says international students can apply. Conditions (such as CPT) are listed on the card."))
+        : el("div", { class: "group-head" }, el("h3", {}, `❔ Not confirmed yet (${(res.total - res.open_total).toLocaleString()})`),
+          el("p", { class: "small" }, "The official page doesn't clearly say whether international students can apply. Check it, or email the program, before you spend time on an application.")));
+    }
+    out.push(programCard(r));
+  }
+  if (res.hidden_intl) {
+    out.unshift(el("p", { class: "small muted" },
+      `Your profile says you're an international student, so ${res.hidden_intl.toLocaleString()} program${res.hidden_intl === 1 ? " that isn't" : "s that aren't"} open to international students ${res.hidden_intl === 1 ? "is" : "are"} hidden.`));
+  }
+  return out;
 }
 
 function filterCount() {
@@ -309,7 +333,7 @@ function programCard(r) {
     el("dl", { class: "facts" },
       fact("Deadline", deadline, soon ? "warn" : ""),
       fact("Pay", pay, r.paid ? "good" : ""),
-      fact("Who can apply", intlText(r), r.international === "yes" ? "good" : r.international === "no" ? "warn" : ""),
+      r.intl_group === "open" ? null : fact("Who can apply", intlText(r), r.international === "yes" ? "good" : r.international === "no" ? "warn" : ""),
       hbcu ? fact("HBCU", hbcu, "hbcu") : null,
       (r.fields || []).length ? fact("Fields", r.fields.slice(0, 3).join(", ")) : null,
     ),

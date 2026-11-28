@@ -196,8 +196,9 @@ def _score_listing(r: dict, profile: dict, today: dt.date) -> tuple[int, list[st
     citizen = profile.get("citizen")
     if citizen == "no":
         if intl == "yes":
+            # No "Open to international students" reason here: for an international student the list itself is
+            # split into "confirmed open" and "check the official page", so the label would only repeat it.
             score += 15
-            reasons.append("Open to international students")
         elif intl == "no":
             cap, blocked = min(cap, 40), True
             warnings.append("Requires US citizenship or permanent residency")
@@ -262,7 +263,8 @@ def programs(args: dict) -> dict:
     today = _today(args)
     q = (f.get("q") or "").strip().lower()
     q_terms = q.split()
-    out = []
+    intl_student = profile.get("citizen") == "no"
+    out, hidden_intl = [], 0
     for r in DATA["listings"]:
         if f.get("field") and f["field"] not in r.get("fields", []):
             continue
@@ -278,11 +280,18 @@ def programs(args: dict) -> dict:
             continue
         if q_terms and not all(t in r["_text"] or t in (r.get("state") or "").lower() for t in q_terms):
             continue
+        intl = r.get("international") or ("no" if CITIZEN_ONLY.search(r.get("citizenship") or "") else "check")
+        if intl_student and intl == "no":
+            # International students only see programs they could apply to.
+            hidden_intl += 1
+            continue
         score, reasons, warnings, blocked = _score_listing(r, profile, today)
         if f.get("eligible") and blocked:
             continue
         item = {k: v for k, v in r.items() if not k.startswith("_")}
         item.update(score=score, reasons=reasons, warnings=warnings, days_left=_days_left(r.get("deadline"), today))
+        if intl_student:
+            item["intl_group"] = "open" if intl == "yes" else "check"
         out.append(item)
     sort = f.get("sort") or "match"
     if sort == "deadline":
@@ -291,9 +300,15 @@ def programs(args: dict) -> dict:
         out.sort(key=lambda x: (x.get("org") or "", x["title"]))
     else:
         out.sort(key=lambda x: (-x["score"], x["days_left"] if x["days_left"] is not None else 9999, x["title"]))
+    if intl_student:
+        # Confirmed-open programs first, then the ones to check (sorted() keeps the chosen order inside each group).
+        out = sorted(out, key=lambda x: x["intl_group"] != "open")
     total = len(out)
     limit = int(f.get("limit") or 60)
-    return {"total": total, "items": out[:limit]}
+    res = {"total": total, "items": out[:limit]}
+    if intl_student:
+        res.update(intl_student=True, hidden_intl=hidden_intl, open_total=sum(1 for x in out if x["intl_group"] == "open"))
+    return res
 
 
 def program(args: dict) -> dict:
