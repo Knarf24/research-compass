@@ -139,6 +139,20 @@ class DataJob(unittest.TestCase):
         self.assertTrue(fetch_data.not_expired({"deadline": None, "ends": "2027-01-01"}, "2026-11-27"))
         self.assertTrue(fetch_data.not_expired({}, "2026-11-27"))
 
+    def test_open_to_international_is_always_backed_by_the_official_page(self):
+        # "Open to international students" must never be a default or a guess: every "yes" needs a dated hand check
+        # and a note saying what the official page says.
+        for name in ("curated_programs.json", "university_programs.json", "submitted.json"):
+            for it in json.loads((ROOT / "data" / name).read_text()):
+                self.assertIn(it.get("international", "check"), ("yes", "no", "check"), it.get("id"))
+                if it.get("international") == "yes":
+                    self.assertTrue(it.get("international_note"), f"{it.get('id')}: 'yes' needs international_note")
+                    self.assertTrue(it.get("international_checked"), f"{it.get('id')}: 'yes' needs international_checked")
+
+    def test_stanford_surf_is_not_listed_as_open(self):
+        items = {it["id"]: it for it in json.loads((ROOT / "data" / "university_programs.json").read_text())}
+        self.assertEqual(items["stanford-surf"]["international"], "no")
+
     def test_curated_programs_file_is_valid(self):
         items = json.loads((ROOT / "data" / "curated_programs.json").read_text())
         for it in items:
@@ -180,10 +194,13 @@ class Browser(unittest.TestCase):
 
     def test_citizenship_warning_and_eligible_filter(self):
         me = {"major": "Biology", "citizen": "no"}
-        res = self.call("programs", {"profile": me, "filters": {"q": "coastal"}, "today": "2026-11-27"})
+        res = self.call("programs", {"profile": {"major": "Biology"}, "filters": {"q": "coastal"}, "today": "2026-11-27"})
         self.assertTrue(res["items"][0]["warnings"])
-        res = self.call("programs", {"profile": me, "filters": {"q": "coastal", "eligible": True}, "today": "2026-11-27"})
-        self.assertEqual(res["total"], 0)
+        shared = self.call("program", {"id": res["items"][0]["id"], "profile": me, "today": "2026-11-27"})
+        self.assertTrue(any("citizen" in w.lower() for w in shared["warnings"]))  # a shared link still warns
+        res = self.call("programs", {"profile": me, "filters": {"q": "coastal"}, "today": "2026-11-27"})
+        self.assertEqual(res["total"], 0)  # hidden from an international student's list
+        self.assertEqual(res["hidden_intl"], 1)
 
     def test_filters(self):
         res = self.call("programs", {"filters": {"state": "FL"}, "today": "2026-11-27"})
@@ -207,9 +224,19 @@ class Browser(unittest.TestCase):
         res = self.call("programs", {"profile": me, "today": "2026-11-27"})
         top = res["items"][0]
         self.assertEqual(top["international"], "yes")
-        self.assertTrue(any("international" in r.lower() for r in top["reasons"]))
-        reu = next(i for i in res["items"] if i["kind"] == "reu")
-        self.assertTrue(any("citizen" in w.lower() for w in reu["warnings"]))
+        self.assertEqual(top["intl_group"], "open")
+        # Not open to them: hidden, and counted so the page can say so.
+        self.assertTrue(res["hidden_intl"] > 0)
+        self.assertFalse(any(i["international"] == "no" or i["kind"] == "reu" for i in res["items"]))
+        # Confirmed open first, then "check the official page", even when sorted by deadline.
+        for sort in ("match", "deadline", "name"):
+            got = self.call("programs", {"profile": me, "filters": {"sort": sort}, "today": "2026-11-27"})
+            groups = [i["intl_group"] for i in got["items"]]
+            self.assertEqual(groups, sorted(groups, key=lambda g: g != "open"), sort)
+            self.assertEqual(got["open_total"], groups.count("open"))
+        citizen = self.call("programs", {"profile": {"major": "Biology", "citizen": "yes"}, "today": "2026-11-27"})
+        self.assertNotIn("intl_group", citizen["items"][0])
+        self.assertNotIn("hidden_intl", citizen)
         open_only = self.call("programs", {"profile": me, "filters": {"intl": True}, "today": "2026-11-27"})
         self.assertTrue(open_only["items"] and all(i["international"] == "yes" for i in open_only["items"]))
 
@@ -361,6 +388,10 @@ class ResumeAndSubmissionTests(unittest.TestCase):
         self.assertEqual(item["deadline"], "2027-02-15")
         self.assertTrue(item["paid"])
         self.assertEqual(item["international"], "check")
+        said_yes = submissions.to_listing({**form, "international": "Yes"}, 13, compass.dt.date(2026, 11, 27))
+        self.assertEqual(said_yes["international"], "check")  # a submitter's or AI's "Yes" is never published as open
+        said_no = submissions.to_listing({**form, "international": "No"}, 14, compass.dt.date(2026, 11, 27))
+        self.assertEqual(said_no["international"], "no")
         self.assertNotIn("@", item["summary"])
         self.assertIn("Robotics", item["fields"])
 

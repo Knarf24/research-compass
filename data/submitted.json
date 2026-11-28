@@ -56,7 +56,9 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official page: open to international students at a US school on an F-1 or J-1 visa; limited spots for international students.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-7",
@@ -98,7 +100,9 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official FAQ: international students can only do remote internships; Yale no longer sponsors visas for visiting students.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-9",
@@ -117,7 +121,9 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official page: international students can apply if they can document US work authorization (e.g. CPT).",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-10",
@@ -157,8 +163,10 @@
     "citizenship": "Mainly PhD students; exceptional master's and undergraduate students are also considered",
     "years": [],
     "checked": "2026-11-27",
-    "international": "yes",
-    "hbcu_focus": false
+    "international": "check",
+    "hbcu_focus": false,
+    "international_note": "The official page couldn't be read to confirm international eligibility.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-12",
@@ -198,7 +206,9 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official page: visa sponsorship is available and applicants from outside the US are welcome.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-14",
@@ -278,7 +288,9 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official page: US citizenship not required; citizens of China, Russia, Iran and North Korea face restrictions.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-19",
@@ -318,7 +330,9 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official form: international undergraduates at a US college who are eligible for CPT can apply.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-21",
@@ -382,7 +396,9 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": false
+    "hbcu_focus": false,
+    "international_note": "Official FAQ: yes, if a full-time undergraduate at a US school who can get CPT or OPT.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-24",
@@ -402,8 +418,10 @@
     "citizenship": "Undergraduate juniors and seniors with strong promise for graduate study; CMU helps with visas if needed",
     "years": [],
     "checked": "2026-11-27",
-    "international": "yes",
-    "hbcu_focus": false
+    "international": "check",
+    "hbcu_focus": false,
+    "international_note": "The official page says CMU helps with visas but doesn't say outright which international students can apply.",
+    "international_checked": "2026-11-28"
   },
   {
     "id": "sub-25",
@@ -422,6 +440,8 @@
     "years": [],
     "checked": "2026-11-27",
     "international": "yes",
-    "hbcu_focus": true
+    "hbcu_focus": true,
+    "international_note": "Official page: international students are welcome if enrolled at a US institution (must be a Minority Serving Institution).",
+    "international_checked": "2026-11-28"
   }
 ]

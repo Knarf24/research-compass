@@ -19,7 +19,7 @@ cold email, and tracks every deadline. Free, no sign-up, and your data never lea
   their official faculty page. No emails are collected.
 - **🎓 HBCU students:** programs made for HBCU students and programs hosted at HBCUs (matched against the
   Department of Education HBCU list) are badged, can be filtered, and rank first when you say you attend an HBCU.
-- **🌍 International students:** every listing says whether international students can apply (yes, no, or check).
+- **🌍 International students:** every listing says whether international students can apply (yes, no, or check). "Yes" is only shown after a dated hand check that quotes the official page; anything unconfirmed shows "check the official page", and submissions never publish as "yes" on their own.
   Programs open to them rank first; US-citizens-only programs are clearly flagged.
 - **✉️ AI email writer:** Google Gemini (free tier) writes a short, specific email from your profile and the program or professor's
   real project, with a different structure each time, and can make it shorter, warmer, more formal or more

@@ -192,7 +192,10 @@ def to_listing(form: dict, number: int, today: dt.date) -> dict:
     clean = lambda s, n: re.sub(r"\s+", " ", PHONE.sub("", EMAIL.sub("", s or "")).replace("@", " at ")).strip()[:n]  # noqa: E731
     deadline = _date(form.get("deadline", ""))
     paid = {"yes": True, "no": False}.get(form.get("paid", "").lower())
-    intl = {"yes": "yes", "no": "no"}.get(form.get("international", "").lower(), "check")
+    # "Yes" from a submitter or the AI page reader is never published as "open": a wrong "open" label can cost an
+    # international student a whole application. Only a hand check that quotes the official page (international_note +
+    # international_checked) may set "yes". "No" is safe to publish as given.
+    intl = "no" if form.get("international", "").lower() == "no" else "check"
     title, summary = clean(form.get("title"), 200), clean(form.get("summary"), 500)
     return {
         "id": f"sub-{number}",

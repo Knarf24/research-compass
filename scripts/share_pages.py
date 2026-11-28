@@ -50,7 +50,9 @@ def page(r: dict, updated: str) -> str:
     where = " · ".join(x for x in [r.get("org", ""), ", ".join(x for x in [r.get("city", ""), r.get("state", "")] if x)] if x)
     deadline = f"Deadline {fmt(r['deadline'])}" if r.get("deadline") else "Deadline: see official page"
     pay = r.get("pay") or ("Paid" if r.get("paid") else "")
-    intl = {"yes": "🌍 Open to international students", "no": "🇺🇸 US citizens / permanent residents"}.get(r.get("international"), "🌍 International: check eligibility")
+    note = r.get("international_note") or ""
+    no_label = "🚫 Not open to international students at US colleges" if note else "🇺🇸 US citizens / permanent residents"
+    intl = {"yes": "🌍 Open to international students", "no": no_label}.get(r.get("international"), "🌍 International: check eligibility")
     hbcu = "🎓 For HBCU students" if r.get("hbcu_focus") else ("🎓 Hosted at an HBCU" if r.get("hbcu_host") else "")
     desc_bits = [where, deadline, pay]
     og_desc = " · ".join(x for x in desc_bits if x)
@@ -59,7 +61,7 @@ def page(r: dict, updated: str) -> str:
     official_label = "NSF award page ↗" if r.get("kind") == "reu" and not r.get("has_site_link") else "Official page ↗"
     url = f"{SITE_URL}p/{slug(r['id'])}/"
     pills = "".join(f'<span class="pill{c}">{escape(t)}</span>' for t, c in [
-        ("⏰ " + deadline, ""), (("💵 " + pay) if pay else "", " good"), (intl, ""), (hbcu, " hbcu"),
+        ("⏰ " + deadline, ""), (("💵 " + pay) if pay else "", " good"), (intl, {"yes": " good", "no": " warn"}.get(r.get("international"), "")), (hbcu, " hbcu"),
     ] + [(f, " soft") for f in (r.get("fields") or [])[:3]] if t)
     t = escape(r.get("title", "Research opportunity"))
     return f"""<!doctype html>
@@ -99,6 +101,7 @@ def page(r: dict, updated: str) -> str:
     <div class="where">{escape(where)}</div>
     <p class="summary">{escape(summary)}</p>
     <div class="pills">{pills}</div>
+    {f'<p class="src small">International students: {escape(note)}</p>' if note else ""}
     <div class="row">
       <a class="primary btn" href="{escape(official)}" target="_blank" rel="noopener">{official_label}</a>
       <a class="ghost btn" href="../../#p={escape(r['id'])}">See how well it fits you</a>

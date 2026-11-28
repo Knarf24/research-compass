@@ -136,7 +136,7 @@ Use only what the page says. Never invent dates, pay, eligibility or names. Use 
 - location: "City, ST" (two-letter state) or "Remote", or "".
 - deadline: the next application deadline as YYYY-MM-DD if a full date is given, else "".
 - paid: "Yes" if a stipend, salary or wage is mentioned, "No" if it says unpaid, else "Not sure".
-- international: "Yes" if international students can apply, "No" if limited to US citizens or permanent residents, else "Not sure".
+- international: "Yes" ONLY if the page explicitly says international students (or non-US citizens, F-1/J-1, CPT/OPT) can apply. "No" if it says US citizens/nationals/permanent residents only, or that international students are not accepted. Otherwise "Not sure". Never guess "Yes" from silence.
 - hbcu: "Yes" only if it is specifically for HBCU students, else "No".
 - eligibility: who can apply, in under 20 words, or "".
 - summary: 2 or 3 sentences in your own words describing the opportunity. No personal emails or phone numbers.
