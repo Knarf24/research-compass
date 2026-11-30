@@ -3,6 +3,6 @@
   <circle cx="32" cy="32" r="22" fill="none" stroke="#f2ede1" stroke-width="2"/>
   <path d="M32 8v5M32 51v5M8 32h5M51 32h5" stroke="#f2ede1" stroke-width="2"/>
   <path d="M32 15 L37.5 32 L32 49 L26.5 32 Z" fill="#f2ede1"/>
-  <path d="M32 15 L37.5 32 L26.5 32 Z" fill="#c2410c"/>
+  <path d="M32 15 L37.5 32 L26.5 32 Z" fill="#1f3a68"/>
   <circle cx="32" cy="32" r="2.6" fill="#1d1a14"/>
 </svg>

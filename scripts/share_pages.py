@@ -51,7 +51,7 @@ def page(r: dict, updated: str) -> str:
     deadline = f"Deadline {fmt(r['deadline'])}" if r.get("deadline") else "Deadline: see official page"
     pay = r.get("pay") or ("Paid" if r.get("paid") else "")
     note = r.get("international_note") or ""
-    no_label = "🚫 Not open to international students at US colleges" if note else "🇺🇸 US citizens / permanent residents"
+    no_label = "Not open to international students at US colleges" if note else "🇺🇸 US citizens / permanent residents"
     intl = {"yes": "🌍 Open to international students", "no": no_label}.get(r.get("international"), "🌍 International: check eligibility")
     hbcu = "🎓 For HBCU students" if r.get("hbcu_focus") else ("🎓 Hosted at an HBCU" if r.get("hbcu_host") else "")
     desc_bits = [where, deadline, pay]

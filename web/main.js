@@ -354,7 +354,7 @@ function programCard(r) {
 
 function intlText(r) {
   if (r.international === "yes") return "🌍 Open to international students";
-  if (r.international === "no") return r.international_note ? "🚫 Not open to international students at US colleges" : "🇺🇸 US citizens / permanent residents";
+  if (r.international === "no") return r.international_note ? "Not open to international students at US colleges" : "🇺🇸 US citizens / permanent residents";
   return "🌍 International students: check the official page";
 }
 
