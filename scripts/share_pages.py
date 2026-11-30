@@ -80,7 +80,7 @@ def page(r: dict, updated: str) -> str:
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1426">
+<meta name="theme-color" content="#f2ede1">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../style.css">

@@ -316,7 +316,7 @@ function cardHead(kind, title, where, score) {
     score == null ? null : scoreRing(score));
 }
 // A labelled fact ("Deadline", "Pay", …) so nothing on a card needs guessing.
-const fact = (label, value, cls = "") => value ? el("div", { class: "fact " + cls }, el("dt", {}, label), el("dd", {}, value)) : null;
+const fact = (label, value, cls = "") => value ? el("div", { class: "fact f-" + label.toLowerCase().replace(/\W+/g, "-") + " " + cls }, el("dt", {}, label), el("dd", {}, value)) : null;
 
 function programCard(r) {
   const isSaved = saved.some((s) => s.id === r.id);
@@ -327,7 +327,7 @@ function programCard(r) {
     : "See official page";
   const pay = r.paid ? (r.pay || "Paid") : r.paid === false ? "Unpaid" : "See official page";
   const hbcu = r.hbcu_focus ? "🎓 For HBCU students" : r.hbcu_host ? "🎓 Hosted at an HBCU" : "";
-  return el("article", { class: "card item" },
+  return el("article", { class: "card item", "data-kind": r.kind },
     cardHead(KIND_LABEL[r.kind] || r.source, r.title, where, profile.major ? r.score : null),
     el("p", { class: "summary" }, r.summary),
     el("dl", { class: "facts" },
