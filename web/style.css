@@ -314,7 +314,7 @@ details.pick .pills { max-height: 220px; overflow-y: auto; }
 .loading.slim.error, .loading.slim.failed { border-radius: 12px; }
 
 /* ====================================================================================================
-   Field Notebook look (Nov 2026): paper, ink and one red pencil. Fonts are saved in fonts/ (SIL OFL),
+   Field Notebook look (Nov 2026): paper, ink and a navy pen (no red: it reads as rejection). Fonts are saved in fonts/ (SIL OFL),
    so no outside font service sees visitors. On wide screens the sections are a numbered index down the
    left; on phones they are a bar at the bottom. Programs read like notebook entries: the deadline gets
    its own column, the facts are a labelled list, the match % sits on the right.
@@ -328,7 +328,7 @@ details.pick .pills { max-height: 220px; overflow-y: auto; }
 @font-face { font-family: "Public Sans"; src: url(fonts/public-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700 900; font-display: swap; }
 :root {
   --bg: #f2ede1; --bg2: #fbf8f1; --card: #fbf8f1; --card2: #fbf8f1; --line: #d6cdb8; --rule: #1d1a14;
-  --ink: #1d1a14; --muted: #6b6354; --gold: #c2410c; --teal: #1f5f5b; --good: #2f6b3a; --warn: #b4530b; --bad: #b42318;
+  --ink: #1d1a14; --muted: #6b6354; --gold: #1f3a68; --teal: #1f5f5b; --good: #2f6b3a; --warn: #8a6200; --bad: #8a6200;
   --radius: 4px; color-scheme: light;
   --serif: "Fraunces", Georgia, "Times New Roman", serif; --mono: "Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -401,7 +401,7 @@ details.howscore summary { color: var(--gold); font-family: var(--mono); font-we
 .loading.slim { background: var(--ink); color: var(--bg2); border: 0; }
 .loading.slim .spinner { border-color: #5a5346; border-top-color: var(--gold); }
 .toast { background: var(--ink); color: var(--bg2); border-radius: 2px; }
-.nudge { border: 1px solid var(--gold); background: #fff4e8; }
+.nudge { border: 1px solid var(--gold); background: #eaeff7; }
 .shared-box .card { border-color: var(--gold); }
 .sharemenu { border-color: var(--muted); border-radius: 2px; }
 .shared-title { font-size: 1.8rem; }
