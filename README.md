@@ -37,6 +37,17 @@ The ranking, professor matching, email writer, reminders and calendar file are *
 standard library only) running **inside your browser** with [Pyodide](https://pyodide.org). It is hosted free on
 GitHub Pages and works offline after the first visit.
 
+## How it fits together
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.svg">
+  <img src="docs/architecture/architecture-light.svg" alt="Research Compass architecture: the student's browser loads the static site, the web page asks the Python engine (compass.py in Pyodide) for rankings and drafts, and an on-device cache keeps Python saved. A weekly GitHub Action pulls NSF and USAJOBS data, merges the hand-checked lists and writes the weekly data files that are published with the site. The optional AI proxy on Vercel calls Google Gemini and opens GitHub issues for pasted links; submission checks publish a listing only after the owner adds the approved label." width="640">
+</picture>
+
+Everything a student does runs in their own browser. The only server is the optional AI proxy, which keeps the Gemini key.
+Every box is linked to the code it describes in the [interactive version](https://frank-ncube-portfolio.vercel.app/architecture/research-compass.html).
+The diagram was made with [Archify](https://github.com/tt-a1i/archify) from `docs/architecture/architecture.archify.json`, checked against commit `2bccbec`.
+
 ## Where the data comes from, and how it stays fresh
 
 Every Monday a GitHub Action (`.github/workflows/update-and-deploy.yml`) runs `scripts/fetch_data.py`, saves the

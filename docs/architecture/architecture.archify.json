@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Research Compass: how it works",
+    "output": "research-compass.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/knarf24/research-compass",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2bccbecf89f4275e3190161c08b53baeaada3561"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "student", "type": "external", "label": "Student", "sublabel": "any browser, no sign-up" },
+    { "id": "page", "type": "frontend", "label": "Web page", "sublabel": "index.html + main.js",
+      "explanation": "Draws the page, keeps the profile and tracker in the browser's localStorage, and passes every question to the Python engine through one call() bridge.",
+      "sources": [ { "path": "web/main.js", "line": 33, "end_line": 60, "label": "start-up" }, { "path": "web/main.js", "line": 10, "end_line": 15, "label": "localStorage" }, { "path": "web/index.html", "line": 295, "end_line": 298 } ] },
+    { "id": "engine", "type": "backend", "label": "Python engine", "sublabel": "compass.py in Pyodide",
+      "explanation": "Standard-library Python running inside the browser: ranks programs with reasons and warnings, matches professors, writes template emails, tracker reminders, the .ics calendar and résumé field suggestions.",
+      "sources": [ { "path": "web/compass.py", "line": 1, "end_line": 14 }, { "path": "web/main.js", "line": 41, "end_line": 49, "label": "load + call" } ] },
+    { "id": "cache", "type": "database", "label": "On-device cache", "sublabel": "sw.js + pyfast.js",
+      "explanation": "A service worker keeps Pyodide and the app files on the device, and pyfast.js saves a snapshot of a started Python so later visits start in about 0.3 s.",
+      "sources": [ { "path": "web/sw.js", "line": 1, "end_line": 16 }, { "path": "web/pyfast.js", "line": 1, "end_line": 6 } ] },
+    { "id": "site", "type": "cloud", "label": "Static site", "sublabel": "GitHub Pages / Vercel",
+      "explanation": "build_site.sh copies web/ into _site/. The weekly workflow publishes it to GitHub Pages; vercel.json builds the same folder for the studentlabs.me address.",
+      "sources": [ { "path": "build_site.sh", "line": 1, "end_line": 12 }, { "path": "vercel.json", "line": 1, "end_line": 10 }, { "path": ".github/workflows/update-and-deploy.yml", "line": 49, "end_line": 66, "label": "Pages deploy" } ] },
+    { "id": "data", "type": "database", "label": "Weekly data", "sublabel": "listings + professors JSON",
+      "sources": [ { "path": "scripts/fetch_data.py", "line": 496, "end_line": 507, "label": "writes web/data" } ] },
+    { "id": "weekly", "type": "backend", "label": "Weekly refresh", "sublabel": "GitHub Action, Mondays",
+      "explanation": "Runs the tests, then fetch_data.py pulls NSF and USAJOBS, merges the hand-checked and submitted lists, drops expired listings, keeps last week's copy of any source that fails, commits web/data and redeploys.",
+      "sources": [ { "path": ".github/workflows/update-and-deploy.yml", "line": 1, "end_line": 48 }, { "path": "scripts/fetch_data.py", "line": 462, "end_line": 494 } ] },
+    { "id": "apis", "type": "external", "label": "NSF + USAJOBS APIs", "sublabel": "public data",
+      "sources": [ { "path": "scripts/fetch_data.py", "line": 43, "end_line": 45 } ] },
+    { "id": "lists", "type": "database", "label": "Hand-checked lists", "sublabel": "data/*.json in the repo",
+      "sources": [ { "path": "scripts/fetch_data.py", "line": 483, "end_line": 487 }, { "path": "data" } ] },
+    { "id": "proxy", "type": "backend", "label": "AI proxy", "sublabel": "Vercel functions",
+      "tag": "key kept server-side",
+      "explanation": "api/draft.js writes emails and reads résumés with Gemini; api/submit.js reads a pasted link, extracts the details with Gemini and opens a review issue. Both only answer the Research Compass site and are rate-limited.",
+      "sources": [ { "path": "ai-proxy/api/draft.js", "line": 205, "end_line": 230 }, { "path": "ai-proxy/api/submit.js", "line": 229, "end_line": 288 } ] },
+    { "id": "gemini", "type": "external", "label": "Google Gemini", "sublabel": "free tier",
+      "sources": [ { "path": "ai-proxy/api/draft.js", "line": 227, "end_line": 229 }, { "path": "ai-proxy/api/submit.js", "line": 158, "end_line": 160 } ] },
+    { "id": "issues", "type": "external", "label": "GitHub Issues", "sublabel": "review queue",
+      "sources": [ { "path": "ai-proxy/api/submit.js", "line": 201, "end_line": 210 } ] },
+    { "id": "review", "type": "security", "label": "Submission checks", "sublabel": "submissions.py",
+      "tag": "owner's label only",
+      "explanation": "On a new [Listing] issue it posts automatic checks. Only when the repository owner adds the approved label does it add the listing to data/submitted.json, close the issue and start a redeploy.",
+      "sources": [ { "path": ".github/workflows/check-submission.yml", "line": 38, "end_line": 70 }, { "path": "scripts/submissions.py", "line": 1, "end_line": 14 } ] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Runs in the student's browser", "wraps": ["page", "engine", "cache"] },
+    { "kind": "region", "label": "GitHub Actions", "wraps": ["weekly", "review"] }
+  ],
+  "connections": [
+    { "id": "visit", "from": "student", "to": "page", "label": "opens", "variant": "emphasis" },
+    { "id": "serve", "from": "site", "to": "page", "label": "serves files + data" },
+    { "id": "ask", "from": "page", "to": "engine", "label": "call()", "variant": "emphasis" },
+    { "id": "keep", "from": "page", "to": "cache", "label": "registers" },
+    { "id": "readdata", "from": "data", "to": "site", "label": "published with" },
+    { "id": "pull", "from": "weekly", "to": "apis", "label": "fetch" },
+    { "id": "merge", "from": "lists", "to": "weekly", "label": "merged" },
+    { "id": "write", "from": "weekly", "to": "data", "label": "writes" },
+    { "id": "ai", "from": "page", "to": "proxy", "label": "email / résumé / link", "variant": "dashed" },
+    { "id": "llm", "from": "proxy", "to": "gemini", "label": "prompt", "variant": "dashed" },
+    { "id": "file", "from": "proxy", "to": "issues", "label": "opens issue", "variant": "dashed" },
+    { "id": "check", "from": "issues", "to": "review", "label": "checks + approval", "variant": "security" },
+    { "id": "publish", "from": "review", "to": "lists", "label": "adds listing", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "In the browser", "items": ["Ranking, matching, emails and the calendar file are Python (compass.py) run by Pyodide", "Profile and tracker stay in localStorage; nothing is uploaded unless the AI writer is used"] },
+    { "dot": "emerald", "title": "Kept fresh", "items": ["Every Monday the GitHub Action refreshes NSF and USAJOBS data and drops expired listings", "If a source fails, last week's copy is kept"] },
+    { "dot": "rose", "title": "Optional AI and submissions", "items": ["The Gemini key lives only in the Vercel functions", "A pasted link becomes a GitHub issue; it goes live only after the owner adds the approved label"] }
+  ]
+}
